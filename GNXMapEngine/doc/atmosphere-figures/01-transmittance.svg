@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" role="img" aria-labelledby="title desc">
+  <title id="title">Transmittance along an atmospheric ray</title>
+  <desc id="desc">A ray passes through points p and q and exits the atmosphere at i. The segment transmittance is found from two transmittances to the boundary.</desc>
+  <defs>
+    <linearGradient id="air" x2="0" y2="1"><stop stop-color="#f5fcff"/><stop offset="1" stop-color="#d9f2ff"/></linearGradient>
+    <linearGradient id="earth" x2="0" y2="1"><stop stop-color="#d6ecf9"/><stop offset="1" stop-color="#a7d2ed"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#df6b21" stroke-width="1.8"/></marker>
+    <style>
+      .title{font:700 25px system-ui,sans-serif;fill:#12314a}.sub{font:15px system-ui,sans-serif;fill:#5e788b}
+      .boundary{fill:none;stroke:#277da8;stroke-width:2.5}.top{stroke:#58bad5;stroke-dasharray:7 6}
+      .ray{fill:none;stroke:#df6b21;stroke-width:3;marker-end:url(#arrow)}.radius{fill:none;stroke:#506d7e;stroke-width:2;stroke-dasharray:6 6}
+      .point{fill:#12314a;stroke:white;stroke-width:2}.label{font:italic 700 22px Georgia,serif;fill:#12314a}
+      .note{font:16px system-ui,sans-serif;fill:#34576d}.formula{font:italic 20px Georgia,serif;fill:#b8581b}
+    </style>
+  </defs>
+  <rect width="720" height="460" rx="22" fill="#fff"/>
+  <rect x="1" y="1" width="718" height="458" rx="21" fill="none" stroke="#dceaf2" stroke-width="2"/>
+  <text class="title" x="38" y="47">01  Transmittance along a ray</text>
+  <text class="sub" x="38" y="74">A segment is measured using the shared atmosphere boundary.</text>
+  <g transform="translate(100 95) scale(1.53)">
+    <path d="M 0 26 A 600 600 0 0 1 340 26 L 340 110 A 520 520 0 0 0 0 110 Z" fill="url(#air)"/>
+    <path d="M 0 110 A 520 520 0 0 1 340 110 L 340 205 L 0 205 Z" fill="url(#earth)"/>
+    <path class="boundary top" d="M 0 26 A 600 600 0 0 1 340 26"/>
+    <path class="boundary" d="M 0 110 A 520 520 0 0 1 340 110"/>
+    <path class="radius" d="M 170 190 L 170 50"/>
+    <path class="ray" d="M 170 50 L 320 20"/>
+    <path fill="none" stroke="#506d7e" stroke-width="1.5" d="M 170 25 A 25 25 0 0 1 195 45"/>
+    <circle class="point" cx="170" cy="190" r="4"/>
+    <circle class="point" cx="170" cy="50" r="4"/>
+    <circle class="point" cx="270" cy="30" r="4"/>
+    <circle class="point" cx="320" cy="20" r="4"/>
+    <text class="label" x="153" y="44">p</text>
+    <text class="label" x="266" y="52">q</text>
+    <text class="label" x="320" y="12">i</text>
+    <text class="label" x="177" y="188">o</text>
+    <text class="label" x="150" y="125">r</text>
+    <text class="label" x="191" y="25">θ</text>
+  </g>
+  <rect x="38" y="395" width="644" height="43" rx="11" fill="#fff3e8"/>
+  <text class="formula" x="57" y="423">T(p, q) = T(p, i) / T(q, i)</text>
+  <text class="note" x="442" y="422">when the ray misses the ground</text>
+</svg>

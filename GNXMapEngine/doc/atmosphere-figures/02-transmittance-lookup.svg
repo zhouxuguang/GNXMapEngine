@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" role="img" aria-labelledby="title desc">
+  <title id="title">Transmittance texture parameterization</title>
+  <desc id="desc">The radius r and view cosine mu map a point and direction to a transmittance texture. Distances d minimum and maximum determine the horizontal coordinate.</desc>
+  <defs>
+    <linearGradient id="air" x2="0" y2="1"><stop stop-color="#f7fcff"/><stop offset="1" stop-color="#dff5ff"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#d96c25" stroke-width="1.8"/></marker>
+    <style>
+      .title{font:700 25px system-ui,sans-serif;fill:#12314a}.sub{font:15px system-ui,sans-serif;fill:#5e788b}
+      .boundary{fill:none;stroke:#277da8;stroke-width:2.5}.top{stroke:#58bad5;stroke-dasharray:7 6}
+      .ray{fill:none;stroke:#d96c25;stroke-width:2.8;marker-end:url(#arrow)}.guide{fill:none;stroke:#658395;stroke-width:1.8;stroke-dasharray:6 5}
+      .point{fill:#12314a;stroke:#fff;stroke-width:2}.label{font:italic 700 21px Georgia,serif;fill:#12314a}.distance{font:italic 18px Georgia,serif;fill:#b8581b}
+      .equation{font:italic 19px Georgia,serif;fill:#34576d}
+    </style>
+  </defs>
+  <rect width="720" height="460" rx="22" fill="#fff"/>
+  <rect x="1" y="1" width="718" height="458" rx="21" fill="none" stroke="#dceaf2" stroke-width="2"/>
+  <text class="title" x="38" y="47">02  Mapping rays into the transmittance LUT</text>
+  <text class="sub" x="38" y="74">The lookup uses altitude and distance to the upper boundary.</text>
+  <g transform="translate(56 107) scale(1.18)">
+    <path d="M5 5 A600 600 0 0 1 495 190 L377 190 A520 520 0 0 0 5 85 Z" fill="url(#air)"/>
+    <path d="M5 85 A520 520 0 0 1 377 190" class="boundary"/>
+    <path d="M5 5 A600 600 0 0 1 495 190" class="boundary top"/>
+    <path class="guide" d="M60 190 L60 0"/>
+    <path class="ray" d="M60 65 L240 30"/>
+    <path class="ray" d="M60 65 L475 170"/>
+    <path class="guide" d="M60 65 L180 95"/>
+    <path fill="none" stroke="#658395" stroke-width="1.5" d="M60 40 A25 25 0 0 1 85 60"/>
+    <circle class="point" cx="60" cy="65" r="4"/>
+    <circle class="point" cx="240" cy="30" r="4"/>
+    <circle class="point" cx="180" cy="95" r="4"/>
+    <circle class="point" cx="475" cy="170" r="4"/>
+    <text class="label" x="35" y="73">p</text>
+    <text class="distance" x="10" y="39">d<tspan baseline-shift="sub" font-size="12">min</tspan></text>
+    <text class="distance" x="149" y="39">d</text>
+    <text class="distance" x="290" y="105">d<tspan baseline-shift="sub" font-size="12">max</tspan></text>
+    <text class="label" x="25" y="137">r</text>
+    <text class="label" x="108" y="82">ρ</text>
+    <text class="label" x="75" y="53">μ</text>
+    <text class="label" x="405" y="95">H</text>
+  </g>
+  <rect x="38" y="390" width="644" height="48" rx="11" fill="#e9f7fc"/>
+  <text class="equation" x="57" y="420">x<tspan baseline-shift="sub" font-size="13">μ</tspan> = (d − d<tspan baseline-shift="sub" font-size="13">min</tspan>) / (d<tspan baseline-shift="sub" font-size="13">max</tspan> − d<tspan baseline-shift="sub" font-size="13">min</tspan>)</text>
+</svg>
