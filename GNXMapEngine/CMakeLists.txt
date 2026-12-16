@@ -27,6 +27,8 @@ endmacro()
 
 set(PROJECT_SOURCES
     main.cpp
+    MapDataPaths.cpp
+    MapDataPaths.h
     MapApplication.cpp
     MapApplication.h
     MapRenderer.cpp
@@ -133,6 +135,7 @@ if(GNX_MAP_BUILD_TESTS)
 
     add_executable(TestHorizonCulling
         test/TestHorizonCulling.cpp
+        MapDataPaths.cpp
         earthCore/HorizonCulling.cpp
         earthCore/EarthCameraPose.cpp
         earthCore/BoundingRegion.cpp

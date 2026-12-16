@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <string>
 #include <algorithm>
+#include <utility>
 
 namespace
 {
@@ -87,8 +88,8 @@ namespace
     }
 }
 
-MapApplication::MapApplication(const GNXEngine::WindowProps& props)
-    : AppFrameWork(props)
+MapApplication::MapApplication(const GNXEngine::WindowProps& props, MapDataPaths dataPaths)
+    : AppFrameWork(props), mDataPaths(std::move(dataPaths))
 {
 }
 
@@ -97,7 +98,7 @@ MapApplication::~MapApplication() = default;
 void MapApplication::Initlize()
 {
     AppFrameWork::Initlize();
-    mRenderer = std::make_unique<MapRenderer>();
+    mRenderer = std::make_unique<MapRenderer>(mDataPaths);
 
     // 先读启动开关，再决定是否创建 UI 层（关闭时不会创建任何 ImGui 资源）
     mPanelVisible = GetEnvBool("GNX_MAP_PANEL", true);

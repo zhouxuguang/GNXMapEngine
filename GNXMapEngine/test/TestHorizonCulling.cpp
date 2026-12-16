@@ -1,3 +1,4 @@
+#include "MapDataPaths.h"
 #include "earthCore/HorizonCulling.h"
 #include "earthCore/BoundingRegion.h"
 #include "earthCore/DEMMeshData.h"
@@ -9,7 +10,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 #include <cstdio>
 #include <filesystem>
 #include <random>
@@ -95,12 +95,6 @@ struct Counts
     int horizonCulled = 0;
 };
 
-struct DataRoots
-{
-    std::filesystem::path image;
-    std::filesystem::path terrain;
-};
-
 bool HasTileFile(const std::filesystem::path& root, const QuadTileID& tile,
                  const char* extension)
 {
@@ -119,7 +113,7 @@ bool HasTileFile(const std::filesystem::path& root, const QuadTileID& tile,
 
 void Visit(const Ellipsoid& ellipsoid, const GlobeRectangle& rectangle, int level,
            const Vector3d& eye, const Frustumd& frustum, const HorizonCulling& horizon,
-           bool enabled, const DataRoots& roots, Counts& counts)
+           bool enabled, const MapDataPaths& roots, Counts& counts)
 {
     ++counts.requested; // QuadNode 构造时立即调用 EarthNode::RequestTile。
     const QuadTileID tileId = GetTileID(level,
@@ -164,7 +158,7 @@ void Visit(const Ellipsoid& ellipsoid, const GlobeRectangle& rectangle, int leve
 }
 
 Counts CountRequests(const Ellipsoid& ellipsoid, const Vector3d& eye,
-                     const Vector3d& target, bool enabled, const DataRoots& roots)
+                     const Vector3d& target, bool enabled, const MapDataPaths& roots)
 {
     const Vector3d up = EarthCameraPose::LookUpForLookAt(eye, target, ellipsoid, 0.0);
     // 与 EarthCamera / QuadNode 一致：double 求视图，float 提交 VP，再转 double 提取视锥。
@@ -195,15 +189,7 @@ Counts CountRequests(const Ellipsoid& ellipsoid, const Vector3d& eye,
 int main()
 {
     const Ellipsoid& ellipsoid = Ellipsoid::WGS84;
-    DataRoots roots;
-    if (const char* path = std::getenv("GNX_MAP_IMAGE_TILES"))
-        roots.image = path;
-    else
-        roots.image = "/Users/zhouxuguang/work/data/gis/tile/image";
-    if (const char* path = std::getenv("GNX_MAP_TERRAIN_TILES"))
-        roots.terrain = path;
-    else
-        roots.terrain = "/Users/zhouxuguang/work/data/gis/tile/terrain";
+    const MapDataPaths roots = ResolveMapDataPaths();
     HorizonCulling horizon(ellipsoid);
     std::mt19937_64 generator(0x3729a4ULL);
     std::uniform_real_distribution<double> longitude(-M_PI, M_PI);

@@ -6,6 +6,7 @@
 //
 
 #include "MapRenderer.h"
+#include "MapDataPaths.h"
 #include "Runtime/RenderSystem/include/SceneManager.h"
 #include "Runtime/RenderSystem/include/SceneNode.h"
 #include "Runtime/RenderSystem/include/mesh/MeshRenderer.h"
@@ -31,22 +32,17 @@
 
 #include "ScreenshotUtil.h"
 
-#include <filesystem>
-#include <cstdlib>
-
-namespace fs = std::filesystem;
-
 using namespace RenderCore;
 using namespace RenderSystem;
 
-MapRenderer::MapRenderer()
+MapRenderer::MapRenderer(const MapDataPaths& dataPaths)
 {
     mRenderdevice = GetRenderDevice();
     mSceneManager = SceneManager::GetInstance();
     mSceneManager->SetRenderPath(RenderPath::Deferred);
     mSceneManager->SetDeferredOptionalPassesEnabled(false);
     
-    BuildEarthNode();
+    BuildEarthNode(dataPaths);
 }
 
 void MapRenderer::SetWindowSize(uint32_t width, uint32_t height)
@@ -293,7 +289,7 @@ bool MapRenderer::SaveScreenshot(const std::string& filePath)
                              filePath);
 }
 
-void MapRenderer::BuildEarthNode()
+void MapRenderer::BuildEarthNode(const MapDataPaths& dataPaths)
 {
     earthcore::Ellipsoid wgs84 = earthcore::Ellipsoid::WGS84;
     earthcore::Geodetic3D geodetic3D(0, 0, 0);
@@ -308,31 +304,11 @@ void MapRenderer::BuildEarthNode()
 	mCameraPtr = std::make_shared<earthcore::EarthCamera>(wgs84, "MainCamera");
     earthcore::EarthNode *pEarthNode = new earthcore::EarthNode(wgs84, mCameraPtr);
 
-    // 增加数据源
-#if GNX_OS_MACOS
-    fs::path dataPath = R"(/Users/zhouxuguang/work/data/gis/tile/image)";
-    fs::path demPath = R"(/Users/zhouxuguang/work/data/gis/tile/terrain)";
-#elif GNX_OS_WINDOWS
-    fs::path dataPath = R"(D:/source/gis/data/tile/image)";
-    //fs::path demPath = R"(D:/source/gis/data/tile/terrain)";
-    fs::path demPath = R"(D:/source/gis/gdal/cesium-terrain-builder/build/Debug/terrain-tiles/test)";
-#endif
-
-    const char* imageTileOverride = std::getenv("GNX_MAP_IMAGE_TILES");
-    const char* terrainTileOverride = std::getenv("GNX_MAP_TERRAIN_TILES");
-    if (imageTileOverride && imageTileOverride[0] != '\0')
-    {
-        dataPath = imageTileOverride;
-    }
-    if (terrainTileOverride && terrainTileOverride[0] != '\0')
-    {
-        demPath = terrainTileOverride;
-    }
-    earthcore::TileDataSourcePtr imageSource = std::make_shared<earthcore::TileDataSource>(dataPath.string(), "jpg");
+    earthcore::TileDataSourcePtr imageSource = std::make_shared<earthcore::TileDataSource>(dataPaths.image.string(), "jpg");
     earthcore::LayerBasePtr imageLayer = std::make_shared<earthcore::LayerBase>("Image", earthcore::LT_Image);
     imageLayer->SetDataSource(imageSource);
 
-	earthcore::TileDataSourcePtr demSource = std::make_shared<earthcore::TileDataSource>(demPath.string(), "terrain");
+	earthcore::TileDataSourcePtr demSource = std::make_shared<earthcore::TileDataSource>(dataPaths.terrain.string(), "terrain");
 	earthcore::LayerBasePtr demLayer = std::make_shared<earthcore::LayerBase>("DEM", earthcore::LT_Terrain);
     demLayer->SetDataSource(demSource);
     

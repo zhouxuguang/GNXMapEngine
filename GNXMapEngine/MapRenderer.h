@@ -60,6 +60,7 @@ namespace std
 typedef std::vector<TileDataPtr> TileDataArray;
 
 class MapRenderer;
+struct MapDataPaths;
 namespace earthcore { class EarthRenderer; }
 namespace RenderSystem {
 class AtmosphereComponent;
@@ -86,7 +87,7 @@ public:
 class MapRenderer
 {
 public:
-    MapRenderer();
+    explicit MapRenderer(const MapDataPaths& dataPaths);
     
     ~MapRenderer()
     {
@@ -173,7 +174,7 @@ private:
     earthcore::EarthRenderer* mEarthRenderer = nullptr;
     RenderSystem::AtmosphereComponent* mAtmosphere = nullptr;
     
-    void BuildEarthNode();
+    void BuildEarthNode(const MapDataPaths& dataPaths);
 };
 
 #endif /* MapRenderer_hpp */

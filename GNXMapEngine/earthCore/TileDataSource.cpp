@@ -1,157 +1,57 @@
 #include "TileDataSource.h"
 #include "TiledImage.h"
 
-#include <sys/stat.h>
+#include <array>
+#include <filesystem>
+#include <fstream>
 
 EARTH_CORE_NAMESPACE_BEGIN
 
-long long get_file_size_stat(const char* filename) 
-{
-	struct stat file_stat;
-
-	if (stat(filename, &file_stat) != 0) 
-	{
-		return -1; // Error opening file
-	}
-
-	return (long long)file_stat.st_size;
-}
-
-void verticalFlip(unsigned char* image, int width, int height, int channels) 
-{
-	int rowSize = width * channels;
-	unsigned char* tempRow = new unsigned char[rowSize];
-
-	for (int y = 0; y < height / 2; y++) 
-	{
-		unsigned char* top = image + y * rowSize;
-		unsigned char* bottom = image + (height - 1 - y) * rowSize;
-
-		// 交换行数据
-		memcpy(tempRow, top, rowSize);
-		memcpy(top, bottom, rowSize);
-		memcpy(bottom, tempRow, rowSize);
-	}
-
-	delete[] tempRow;
-}
-
 TileDataSource::TileDataSource(const std::string& dataPath, const std::string& extName)
+    : mDataPath(dataPath), mExtName(extName)
 {
-    mDataPath = dataPath;
-    mExtName = extName;
 }
 
-TileDataSource::~TileDataSource()
-{
-}
+TileDataSource::~TileDataSource() = default;
 
 ObjectBasePtr TileDataSource::ReadTile(const QuadTileID& tileID)
 {
-	const uint32_t MAX_PATH_LENGHT = 512;
-    char szPathName[MAX_PATH_LENGHT] = {0};
-	snprintf(szPathName, MAX_PATH_LENGHT
-		, "%s/%d/%d/%d.%s"
-		, mDataPath.c_str()
-		, int(tileID.level)
-		, int(tileID.x)
-		, int(tileID.y)
-		, mExtName.c_str());
+    const std::filesystem::path directory = std::filesystem::path(mDataPath) /
+        std::to_string(tileID.level) / std::to_string(tileID.x);
+    const std::string name = std::to_string(tileID.y);
+    const std::filesystem::path path = directory / (name + "." + mExtName);
 
-	TiledImagePtr image = std::make_shared<TiledImage>();
-	if (!image)
-	{
-		return nullptr;
-	}
+    if (mExtName == "terrain")
+    {
+        std::ifstream input(path, std::ios::binary);
+        std::array<unsigned char, DEM_WIDTH * DEM_HEIGHT * 2> bytes;
+        if (!input.read(reinterpret_cast<char*>(bytes.data()), bytes.size()))
+            return nullptr;
 
-	bool ret = imagecodec::ImageDecoder::DecodeFile(szPathName, &image->image);
-	if (ret)
-	{
-		return image;
-	}
-	else
-	{
-		snprintf(szPathName, MAX_PATH_LENGHT
-			, "%s/%d/%d/%d..%s"
-			, mDataPath.c_str()
-			, int(tileID.level)
-			, int(tileID.x)
-			, int(tileID.y)
-			, mExtName.c_str());
+        auto tile = std::make_shared<TiledImage>();
+        for (size_t y = 0; y < DEM_HEIGHT; ++y)
+        {
+            const size_t sourceRow = DEM_HEIGHT - 1 - y;
+            for (size_t x = 0; x < DEM_WIDTH; ++x)
+            {
+                const size_t offset = (sourceRow * DEM_WIDTH + x) * 2;
+                const int encoded = bytes[offset] | (bytes[offset + 1] << 8);
+                const int sample = encoded >= 0x8000 ? encoded - 0x10000 : encoded;
+                tile->heightData[y * DEM_WIDTH + x] =
+                    static_cast<float>(sample * DEM_SAMPLE_SCALE + DEM_SAMPLE_OFFSET);
+            }
+        }
+        return tile;
+    }
 
-		ret = imagecodec::ImageDecoder::DecodeFile(szPathName, &image->image);
-		if (ret)
-		{
-			return image;
-		}
-		else
-		{
-			snprintf(szPathName, MAX_PATH_LENGHT
-				, "%s/%d/%d/%d.%s"
-				, mDataPath.c_str()
-				, int(tileID.level)
-				, int(tileID.x)
-				, int(tileID.y)
-				, mExtName.c_str());
+    auto tile = std::make_shared<TiledImage>();
+    if (imagecodec::ImageDecoder::DecodeFile(path.string().c_str(), &tile->image))
+        return tile;
 
-			FILE* pFile = fopen(szPathName, "rb");
-			if (pFile == nullptr)
-			{
-				return  nullptr;
-			}
-
-#if 0
-			char szHeader[16] = { 0 };
-			fread(szHeader, 1, sizeof(szHeader), pFile);
-			if (strcmp(szHeader, "short") == 0)
-			{
-				short data[65 * 65] = {0};
-				fread(data, 1, sizeof(data), pFile);
-				fclose(pFile);
-				
-				float* pDst = image->heightData;
-				for (size_t i = 0; i < 65 * 65; i++)
-				{
-					pDst[i] = data[i];
-				}
-				return image;
-			}
-			else if (strcmp(szHeader, "float") == 0)
-			{
-				float* pDst = image->heightData;
-				fread(pDst, 1, 65 * 65 * 4, pFile);
-				fclose(pFile);
-				return image;
-			}
-			return nullptr;
-#else
-			long long fileSize = get_file_size_stat(szPathName);
-			uint8_t* compressedData = new uint8_t[fileSize];
-			fread(compressedData, 1, fileSize, pFile);
-			fclose(pFile);
-			size_t uncompressedDataSize = baselib::UnCompressBound(compressedData, fileSize, baselib::COMPRESS_GZIP);
-			uint8_t* uncompressedData = new uint8_t[uncompressedDataSize];
-			//baselib::DataUnCompress(compressedData, fileSize, uncompressedData, &uncompressedDataSize, baselib::COMPRESS_GZIP);
-
-			float* pDst = image->heightData;
-			int16_t* pDem = (int16_t*)compressedData;
-			for (size_t i = 0; i < 65 * 65; i++)
-			{
-				pDst[i] = float(pDem[i]) * DEM_SAMPLE_SCALE + DEM_SAMPLE_OFFSET;
-			}
-
-			// 注意高度图是从上往下排列，这里将高度图反转
-			verticalFlip((uint8_t*)pDst, 65, 65, 4);
-
-			delete[] compressedData;
-			delete[] uncompressedData;
-
-			return image;
-#endif
-		}
-	}
-
-	return nullptr;
+    const auto legacyPath = directory / (name + ".." + mExtName);
+    if (imagecodec::ImageDecoder::DecodeFile(legacyPath.string().c_str(), &tile->image))
+        return tile;
+    return nullptr;
 }
 
 EARTH_CORE_NAMESPACE_END

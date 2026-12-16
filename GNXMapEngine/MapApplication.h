@@ -3,6 +3,7 @@
 
 #include "Runtime/GNXEngine/include/AppFrameWork.h"
 #include "Runtime/GNXEngine/include/Events/MouseEvent.h"
+#include "MapDataPaths.h"
 #include <memory>
 #include <string>
 #include <chrono>
@@ -12,7 +13,7 @@ class MapRenderer;
 class MapApplication final : public GNXEngine::AppFrameWork
 {
 public:
-    explicit MapApplication(const GNXEngine::WindowProps& props);
+    MapApplication(const GNXEngine::WindowProps& props, MapDataPaths dataPaths);
     ~MapApplication() override;
 
     void Initlize() override;
@@ -64,6 +65,7 @@ private:
     // 绘制前按帧号更新相机。
     void UpdateCameraAnimation();
 
+    MapDataPaths mDataPaths;
     std::unique_ptr<MapRenderer> mRenderer;
     float mLastMouseX = 0.0f;
     float mLastMouseY = 0.0f;
