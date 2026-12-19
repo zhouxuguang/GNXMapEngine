@@ -29,7 +29,7 @@ pwsh -File .\GNXEngine\tools\compile_shaders.ps1 -Format spirv -Config Release -
 | --- | --- |
 | ![从西太平洋望向东亚海岸、朝鲜半岛和日本列岛](screenshots/showcase/east-asia.jpg) | ![斜视下的喜马拉雅山脉、青藏高原与蓝色大气边缘](screenshots/showcase/himalayas.jpg) |
 
-演示底图使用了仓库中的 [Natural Earth 影像](GNXMapEngine/asset/NaturalEarth/NE2_50M_SR_W.jpg)。
+效果图和交互演示使用工程目录 `map-data/` 中的影像和地形瓦片渲染。
 
 ## 交互演示
 
