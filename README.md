@@ -17,7 +17,7 @@ pwsh -File .\GNXEngine\tools\compile_shaders.ps1 -Format spirv -Config Release -
 .\build\Release\GNXMapEngine.exe
 ```
 
-下载脚本会校验 ZIP 的 SHA-256，然后解压到仓库根目录下的 `map-data/`。数据包包含项目原用的全球 0–7 级影像和地形瓦片。 [GitHub 数据发布](https://github.com/zhouxuguang/GNXMapEngine/releases/tag/map-data-v1)
+下载脚本会校验 ZIP 的 SHA-256，然后解压到仓库根目录下的 `map-data/`。数据包包含项目原用的全球 0–7 级影像和地形瓦片。 [GitHub 数据发布](https://github.com/zhouxuguang/GNXMapEngine/releases/download/data/map-data.zip)
 
 程序会从可执行文件和当前工作目录向上查找 `map-data/`，因此常见的 `build/Release/` 和源码目录内构建可以共用同一份数据。仓库外构建或自定义下载位置可以设置 `GNX_MAP_DATA_DIR`，使其指向包含 `image/` 和 `terrain/` 的目录。两类瓦片都采用 `层级/x/y` 目录结构，文件扩展名分别为 `.jpg` 和 `.terrain`。也可以用 `GNX_MAP_IMAGE_TILES` 和 `GNX_MAP_TERRAIN_TILES` 分别指定数据源。
 
